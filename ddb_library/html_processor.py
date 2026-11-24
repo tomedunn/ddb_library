@@ -64,6 +64,18 @@ def process_html(html_text, **kwargs):
         in order to be removed.
         Default value ``[]``.
     
+    unwrap_double_em : bool
+        Unwraps ``<em>`` tags that are embedded inside another ``<em>`` tag.
+        These serve no purpose and only show up in a few places. 
+        They also make in more difficult to parse certain content types.
+        Default value ``False``.
+    
+    unwrap_double_strong : bool
+        Unwraps ``<strong>`` tags that are embedded inside another ``<strong>`` tag.
+        These serve no purpose and only show up in a few places. 
+        They also make in more difficult to parse certain content types.
+        Default value ``False``.
+    
     unwrap_tags : list
         A list of tags to be unwrapped. Tags may be given as either a string, in which case all tags with that name 
         are unwrapped, or as a tuple containing the tag name and a dict of attributes and values that the tag must have
@@ -179,6 +191,17 @@ def process_html(html_text, **kwargs):
                 for tag in soup.find_all(item):
                     if tag.text.strip() == '':
                         tag.decompose()
+
+    if kwargs.get('unwrap_double_em', False):
+        tag = soup.find('em')
+        for tag in reversed(soup.find_all('em')):
+            for c in tag.find_all('em'):
+                c.unwrap()
+
+    if kwargs.get('unwrap_double_strong', False):
+        for tag in reversed(soup.find_all('strong')):
+            for c in tag.find_all('strong'):
+                c.unwrap()
     
     html_text = str(soup)
 

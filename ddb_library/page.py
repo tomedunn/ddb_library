@@ -237,6 +237,8 @@ class Page:
                 ],
                 'replace_invisibles': True,
                 'replace_dashes': True,
+                'unwrap_double_em': True,
+                'unwrap_double_strong': True,
                 'unwrap_tags': [
                     'blockquote',
                     ('div', {'class': None}),
@@ -262,7 +264,7 @@ class Page:
 
         html_options = {
             'remove_empty_tags': [
-                'div',
+                'div','strong','em',
             ],
             'remove_tags': [
                 'footer','header','link','meta','script','style','br',
@@ -271,6 +273,8 @@ class Page:
             ],
             'replace_invisibles': True,
             'replace_dashes': True,
+            'unwrap_double_em': True,
+            'unwrap_double_strong': True,
             'unwrap_tags': [
                 'blockquote',
                 ('div', {'class': None}),

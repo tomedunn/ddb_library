@@ -238,6 +238,8 @@ class Book:
                 ],
                 'replace_invisibles': True,
                 'replace_dashes': True,
+                'unwrap_double_em': True,
+                'unwrap_double_strong': True,
                 'unwrap_tags': [
                     'blockquote',
                     ('div', {'class': None}),
