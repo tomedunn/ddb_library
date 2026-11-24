@@ -12,24 +12,9 @@ class Table(Content):
         self.body = kwargs.get('body', None)
         self.body_tags = kwargs.get('body_tags', None)
         self.html = kwargs.get('html', None)
-        if self.html: self.__process_html()
+        if self.html: self.__process_html__()
 
-    def __repr__(self):
-        return f'{self.to_dict()}'
-
-    def to_dict(self):
-        return {
-            'content_type': 'Table',
-            'id': self.id,
-            'name': self.name,
-            'book_path': self.book_path,
-            'url': self.url,
-            'head': self.head,
-            'body': self.body,
-            'body_tags': self.body_tags,
-        }
-
-    def __process_html(self):
+    def __process_html__(self):
         """Converts a HTML table block to a dictionary.
         """
         soup = BeautifulSoup(self.html, 'html.parser')
@@ -58,23 +43,63 @@ class Table(Content):
         for tr in soup.find('tbody').find_all('tr'):
             row = [td.name for td in tr.find_all(['th','td'])]
             self.body_tags += [row]
+    
+    def __repr__(self):
+        return f'{self.to_dict()}'
 
-    def to_str(self, rules='2024'):
+    def to_dict(self):
+        return {
+            'content_type': 'Table',
+            'id': self.id,
+            'name': self.name,
+            'book_path': self.book_path,
+            'url': self.url,
+            'head': self.head,
+            'body': self.body,
+            'body_tags': self.body_tags,
+        }
+
+    def to_markdown(self, **kwargs):
         """
-        Converts the spell to a plain text string.
-
+        Converts the table to a markdown formatted string.
+        
         Parameters
         ----------
-        rules : str
-            Determines how the spell is formatted, either ``'2014'`` or ``'2024'``. 
-            If ``'2014'`` the stat block will be formatted to match spells published under the 2014 rules (5e), 
-            and if ``'2024'`` the format will match those published under the 2024 rules (5.5e).
-            Default value ``'2024'``.
+        header : str
+            The type of header to use for the table name, if present.
+            Default value ``'h3'``.
         
         Returns
         -------
         text : str
-            Plain text spell.
+            Markdown table.
+        """
+        header = kwargs.get('header', 'h3')
+
+        pt = []
+        
+        # name
+        if self.name: 
+            hd = int(header[1]) * '#'
+            pt.append(f'{hd} {self.name}')
+
+        if self.head:
+            pt.append('| ' + ' | '.join(self.head[0]) + ' |')
+            pt.append('|' + '|'.join([':-----' for h in self.head[0]]) + '|')
+
+        for row in self.body:
+            pt.append('| ' + ' | '.join(row) + ' |')
+
+        return '\n'.join(pt)
+    
+    def to_str(self):
+        """
+        Converts the table to a plain text string.
+        
+        Returns
+        -------
+        text : str
+            Plain text table.
         """
         pt = []
         
@@ -83,7 +108,7 @@ class Table(Content):
 
         if self.head:
             pt.append('| ' + ' | '.join(self.head[0]) + ' |')
-            pt.append('|' + '|'.join([':----:' for h in self.head[0]]) + '|')
+            pt.append('|' + '|'.join(['------' for h in self.head[0]]) + '|')
 
         for row in self.body:
             pt.append('| ' + ' | '.join(row) + ' |')
