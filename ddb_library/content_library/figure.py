@@ -9,8 +9,22 @@ class Figure(Content):
         self.src = kwargs.get('src', None)
         self.caption = kwargs.get('caption', None)
         self.html = kwargs.get('html', None)
-        if self.html: self.__process_html()
+        if self.html: self.__process_html__()
 
+    def __process_html__(self):
+        """Converts a HTML item to a dictionary.
+        """
+        soup = BeautifulSoup(self.html.replace('\n',''), 'html.parser')
+
+        tag = soup.find('span', class_='artist-credit')
+        if tag: self.artist = tag.get_text()
+    
+        tag = soup.find('img')
+        if tag: self.src = tag['src']
+    
+        tag = soup.find('figcaption')
+        if tag: self.caption = tag.get_text()
+    
     def __repr__(self):
         return f'{self.to_dict()}'
 
@@ -24,16 +38,14 @@ class Figure(Content):
             'caption': self.caption,
         }
 
-    def __process_html(self):
-        """Converts a HTML item to a dictionary.
+    def to_markdown(self):
         """
-        soup = BeautifulSoup(self.html.replace('\n',''), 'html.parser')
+        Converts the figure to a markdown formatted string.
+        
+        Returns
+        -------
+        text : str
+            Markdown figure.
+        """
 
-        tag = soup.find('span', class_='artist-credit')
-        if tag: self.artist = tag.get_text()
-    
-        tag = soup.find('img')
-        if tag: self.src = tag['src']
-    
-        tag = soup.find('figcaption')
-        if tag: self.caption = tag.get_text()
+        return f'![]({self.src})'
