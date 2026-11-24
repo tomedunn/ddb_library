@@ -5,17 +5,14 @@ class Option:
     def __init__(self, **kwargs):
         self.name = kwargs.get('name', None)
         self.description = kwargs.get('description', [])
-        self.process_description()
+        self.__process_description__()
         
-    def process_description(self):
+    def __process_description__(self):
         for d in self.description:
             if type(d) is str:
                 d = Paragraph(text=d)
             elif type(d) is dict:
-                if d['content_type'] == 'List':
-                    #d = List(**d)
-                    print('found option.list')
-                elif d['content_type'] == 'Paragraph':
+                if d['content_type'] == 'Paragraph':
                     d = Paragraph(**d)
     
     def to_dict(self):

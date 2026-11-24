@@ -4,7 +4,11 @@ Functions:
 
     construct_monster(BeautifulSoup) -> dict
 """
-
+from .figure import Figure
+from .feature import Feature
+from .list import List
+from .option import Option
+from .paragraph import Paragraph
 from bs4 import BeautifulSoup
 import re
 
@@ -97,6 +101,7 @@ def convert_to_2014_format(monster):
 
     key_list = [
         'id',
+        'url',
         'name',
         'size',
         'type',
@@ -180,6 +185,7 @@ def convert_to_2024_format(monster):
 
     key_list = [
         'id',
+        'url',
         'name',
         'size',
         'type',
@@ -215,9 +221,11 @@ def convert_to_2024_format(monster):
 def parse_header(html, debugging=False):
     soup = BeautifulSoup(html, 'html.parser')
     a = soup.find('a', {'class': 'tooltip-hover monster-tooltip'})
+    s = soup.find(['h3','h4','h5'])
     return {
         'id': a['href'][10:] if a else None,
         'name': soup.get_text('', strip=True),
+        'url': s['id'] if s else None,
     }
 
 def parse_meta(html, **kwargs):
@@ -466,23 +474,15 @@ def parse_traits(html, **kwargs):
 
     re_trait = re.compile(
         r'^\s*(?P<full_name>'
-            r'(?P<name>'
-                r'(?:[A-Z][^\.\s]+|\+\d)'
-                r'(?:'
-                    r'\s+(?:[A-Z][^\,\.\s]+|and|at|a|but|by|for|from|in|of|on|or|the|through|to|with)\,?'
-                r')*'
-            r')'
-            r'(?:\s+\((?P<params>[^\)]+)\))?'
+            r'(?P<name>[^\.\?!:]+)'
+            r'\s*(?P<punctuation>[\.\?!:])'
         r')'
-        r'\s*[\.\?]'
         r'\s*(?P<description>.*)$',
     )
 
     def _line_type(tag, **kwargs):
         if tag.name in ['ol','ul']:
             return 'list'
-        if tag.name == 'li':
-            return 'option'
 
         tags = []
         tag_names = []
@@ -490,6 +490,11 @@ def parse_traits(html, **kwargs):
             if len(tag.contents) == 0:
                 print(tag)
             c0 = tag.contents[0]
+
+            # get around spells and magic items in feature names
+            if c0.name == 'a' and len(tag.contents) > 2:
+                c0 = tag.contents[2]
+            
             if c0.name:
                 tags.append(c0)
                 tag_names.append(c0.name)
@@ -500,10 +505,13 @@ def parse_traits(html, **kwargs):
 
         if tag_names == ['strong','em']:
             return 'trait'
+        
         elif tag_names == ['em','strong']:
             return 'trait'
+        
         elif tag_names == ['strong']:
             return 'option'
+        
         elif tag_names == ['em']:
             if ':' in c0.get_text():
                 return 'description'
@@ -511,11 +519,13 @@ def parse_traits(html, **kwargs):
                 return 'option'
             else:
                 return 'unknown'
+            
         elif tag_names == ['em','span']:
             if 'Serif-Character-Style_Inline-Subhead-Serif' in c1.get('class', []):
                 return 'trait'
             else:
                 return 'unknown'
+            
         elif tag_names == ['span']:
             if 'Sans-Serif-Character-Styles_Inline-Subhead-Sans-Serif' in c0.get('class', []):
                 return 'trait'
@@ -525,8 +535,15 @@ def parse_traits(html, **kwargs):
                 return 'trait'
             elif 'Sans-Serif-Character-Styles_Bold-Sans-Serif' in c0.get('class', []):
                 return 'option'
+            elif 'Serif-Character-Style_Bold-Serif' in c0.get('class', []):
+                return 'option'
+            elif 'CharOverride-2' in c0.get('class', []):
+                return 'option'
+            elif 'CharOverride-3' in c0.get('class', []):
+                return 'option'
             else:
                 return 'unknown'
+            
         elif tag_names == ['span','a']:
             if 'Sans-Serif-Character-Styles_Inline-Subhead-Sans-Serif' in c0.get('class', []):
                 return 'trait'
@@ -534,12 +551,16 @@ def parse_traits(html, **kwargs):
                 return 'trait'
             elif 'Serif-Character-Style_Inline-Subhead-Serif' in c0.get('class', []):
                 return 'trait'
+            elif 'Sans-Serif-Character-Styles_Italic-Sans-Serif' in c0.get('class', []):
+                return 'trait'
             elif 'Sans-Serif-Character-Styles_Bold-Sans-Serif' in c0.get('class', []):
                 return 'option'
             else:
                 return 'unknown'
+            
         elif tag_names == []:
             return 'description'
+        
         else:
             return 'unknown'
 
@@ -553,66 +574,44 @@ def parse_traits(html, **kwargs):
     traits = []
 
     # find section description
-    trait = dict(name='description', description=[])
     while tag:
         line_type = _line_type(tag)
         if line_type == 'description':
-            traits.append(tag.get_text().strip())
-            #trait['description'].append(tag.get_text().strip())
+            traits.append(Paragraph(text=tag.get_text().strip()))
         elif line_type in ['trait','option']:
             break
         else:
+            if debugging: print(str(tag))
             pass
         tag = tag.next_sibling
-    if debugging: print(trait)
-    if trait['description']:
-        traits.append(trait)
     
     # find traits
     while tag:
         m = re_trait.match(tag.get_text())
-        if not m:
-            if debugging: print(tag.get_text())
-        trait = dict(name=m['full_name'], description=[m['description']])
+        if not m and debugging: print(tag.get_text())
+        trait = dict(name=m['full_name'], description=[Paragraph(text=m['description'])])
         tag = tag.next_sibling
         while tag:
             line_type = _line_type(tag)
             if line_type == 'option':
-                trait['description'].append(tag.get_text())
-            elif line_type == 'description':
-                trait['description'].append(tag.get_text())
-            elif line_type == 'list':
-                #trait['description'].append({
-                #    'content_type': 'List',
-                #    'html': str(tag),
-                #})
-                options = []
-                item = {}
-                for li in tag.find_all('li'):
-                    item_type = _line_type(li)
-                    if item_type in ['trait','option']:
-                        if item: options.append(item)
-                        m = re_trait.match(li.get_text())
-                        if m:
-                            item = dict(name=m['full_name'], description=[m['description']])
-                        else:
-                            item = li.get_text().strip()
-                    else:
-                        item['description'].append(li.get_text().strip())
-                if item: options.append(item)
+                m = re_trait.match(tag.get_text())
+                if not m: print(tag.get_text())
+                trait['description'].append(Option(name=m['full_name'], description=[Paragraph(text=m['description'])]))
 
-                trait['description'].append({
-                    'list_type': 'ordered' if tag.name == 'ol' else 'unordered',
-                    'list_items': options,
-                })
+            elif line_type == 'description':
+                trait['description'].append(Paragraph(text=tag.get_text().strip()))
+
+            elif line_type == 'list':
+                trait['description'].append(List(html=str(tag)))
                 
             elif line_type == 'trait':
                 break
             else:
+                if debugging: print(str(tag))
                 pass
             tag = tag.next_sibling
         if debugging: print(trait)
-        traits.append(trait)
+        traits.append(Feature(**trait))
 
     return {'traits': traits}
 
@@ -653,65 +652,49 @@ def parse_roleplaying_information(html, **kwargs):
     traits = []
 
     # find section description
-    trait = dict(name='description', description=[])
     while tag:
         line_type = _line_type(tag)
         if line_type == 'description':
-            trait['description'].append(tag.get_text())
+            traits.append(Paragraph(text=tag.get_text().strip()))
         elif line_type == 'trait':
             break
         else:
             pass
         tag = tag.next_sibling
-    if trait['description']:
-        traits.append(trait)
+    
     
     # find traits
     while tag:
         m = re.match(
             r'^\s*(?P<full_name>'
-                r'Ideal|Bond|Flaw'
-            r')'
-            r'\s*:'
+                r'(?P<name>Ideal|Bond|Flaw)'
+            r':)'
             r'\s*(?P<description>.*)$',
             tag.get_text(),
         )
-        if not m:
-            if debugging: print(tag.get_text())
-        trait = dict(name=m['full_name'], description=[m['description']])
+        if debugging and not m: print(tag.get_text())
+        trait = dict(name=m['full_name'], description=[Paragraph(text=m['description'])])
         tag = tag.next_sibling
         while tag:
             line_type = _line_type(tag)
             if line_type == 'description':
-                trait['description'].append(tag.get_text())
+                trait['description'].append(Paragraph(text=tag.get_text().strip()))
             elif line_type == 'trait':
                 break
             else:
                 pass
             tag = tag.next_sibling
         if debugging: print(trait)
-        traits.append(trait)
+        traits.append(Option(**trait))
 
     return {'roleplaying information': traits}
 
 def parse_figure(html, **kwargs):
     debugging = kwargs.get('debugging', False)
 
-    soup = BeautifulSoup(html, 'html.parser')
+    figure = Figure(html=html)
 
-    figure = {}
-
-    tag = soup.find('span', class_='artist-credit')
-    if tag: figure['artist'] = tag.get_text()
-
-    tag = soup.find('img')
-    if tag: figure['src'] = tag['src']
-
-    tag = soup.find('figcaption')
-    if tag: figure['caption'] = tag.get_text()
-
-    if figure and debugging:
-        print(figure)
+    if debugging: print(figure.to_dict())
     
     return {'figure': figure}
 

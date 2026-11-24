@@ -26,7 +26,6 @@ class Table(Content):
             if tab:
                 self.id = tab.get('id', None)
 
-
         self.head = []
         thead = soup.find('thead')
         if thead:

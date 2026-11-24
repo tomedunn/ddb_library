@@ -276,7 +276,6 @@ class Page:
             'unwrap_double_em': True,
             'unwrap_double_strong': True,
             'unwrap_tags': [
-                'blockquote',
                 ('div', {'class': None}),
                 ('div', {'class': re.compile(r'flexible-double-column.*')}),
                 ('div', {'class': ['efota-title','efota-title-text']}),

@@ -44,22 +44,20 @@ class Monster(Content):
         self.legendary_actions = kwargs.get('legendary actions', [])
         self.mythic_actions = kwargs.get('mythic actions', [])
         self.roleplaying_information = kwargs.get('roleplaying information', [])
+
         self.figure = kwargs.get('figure', None)
 
         self.html = kwargs.get('html', None)
-        if self.html: self.__process_html(**kwargs)
-
-    def __repr__(self):
-        return f'{self.to_dict()}'
+        if self.html: self.__process_html__(**kwargs)
 
     def __getitem__(self, key):
         return self.__dict__[key.replace(' ', '_')]
-    
-    def __setitem__(self, key, value):
-        self.__dict__[key.replace(' ', '_')] = value
 
-    def __process_html(self, **kwargs):
+    def __process_html__(self, **kwargs):
         mon = construct_monster(self.html, rules='2014', debugging=kwargs.get('debugging', False))
+        url = mon.pop('url', None)
+        if self.url and url:
+            self.url = self.url.split('#')[0] + '#' + url
 
         for k, v in mon.items():
             self[k] = v
@@ -67,6 +65,12 @@ class Monster(Content):
         if not self.initiative:
             if 'Dexterity' in self.ability_scores:
                 self.initiative = ability_score_modifier(self.ability_scores['Dexterity'])
+    
+    def __repr__(self):
+        return f'{self.to_dict()}'
+    
+    def __setitem__(self, key, value):
+        self.__dict__[key.replace(' ', '_')] = value
     
     def to_dict(self):
         return {
@@ -96,14 +100,14 @@ class Monster(Content):
             'challenge': self.challenge,
             'xp': self.xp,
             'proficiency bonus': self.proficiency_bonus,
-            'traits': self.traits,
-            'actions': self.actions,
-            'bonus actions': self.bonus_actions,
-            'reactions': self.reactions,
-            'legendary actions': self.legendary_actions,
-            'mythic actions': self.mythic_actions,
-            'roleplaying information': self.roleplaying_information,
-            'figure': self.figure,
+            'traits': [x.to_dict() for x in self.traits],
+            'actions': [x.to_dict() for x in self.actions],
+            'bonus actions': [x.to_dict() for x in self.bonus_actions],
+            'reactions': [x.to_dict() for x in self.reactions],
+            'legendary actions': [x.to_dict() for x in self.legendary_actions],
+            'mythic actions': [x.to_dict() for x in self.mythic_actions],
+            'roleplaying information': [x.to_dict() for x in self.roleplaying_information],
+            'figure': self.figure.to_dict() if self.figure else None,
         }
 
     def challenge_rating(self):
@@ -153,6 +157,219 @@ class Monster(Content):
         else:
             return False
 
+    def to_markdown(self, **kwargs):
+        """
+        Converts the monster to a markdown string.
+
+        Parameters
+        ----------
+        br : str
+            The line break method used to separate lines. Any string can be used, but typically either ``'  '`` or ``'\n'``.
+            Default value ``'  '``.
+        
+        header : str
+            The base header used for the stat block. 
+            Default value ``'h3'``.
+        
+        rules : str
+            Determines how the stat block is formatted, either ``'2014'`` or ``'2024'``. 
+            If ``'2014'`` the stat block will be formatted to match monsters published under the 2014 rules (5e), 
+            and if ``'2024'`` the format will match those published under the 2024 rules (5.5e).
+            Default value ``'2024'``.
+        
+        Returns
+        -------
+        text : str
+            Markdown monster stat block.
+        """
+        br = kwargs.get('br', '  ')
+        header = kwargs.get('header', 'h3')
+        rules = kwargs.get('rules', '2024')
+
+        pt = []
+        
+        # name
+        hd = int(header[1]) * '#'
+        if self.url:
+            pt.append(f'{hd} [{self.name}]({self.url})')
+        else:
+            pt.append(f'{hd} {self.name}')
+
+        if self.subtype:
+            pt.append(f'_{self.size} {self.type} ({self.subtype}), {self.alignment}_' + br)
+        else:
+            pt.append(f'_{self.size} {self.type}, {self.alignment}_' + br)
+
+        pt.append(f'**Armor Class** {self.armor_class}' + br)
+        
+        pt.append(f'**Initiative** {self.initiative:+d}' + br)
+        
+        pt.append(f'**Hit Points** {self.hit_points}' + br)
+
+        speed = ', '.join([f'{k} {v}' for k, v in self.speed.items()])
+        pt.append(f'**Speed** {speed[5:]}' + br)
+        pt.append('')
+
+        ## abilities
+        def ability_score_modifier(ability_score):
+            return int(ability_score/2 - 5)
+
+        if rules == '2014':
+            for k, v in self.ability_scores.items(): # 2014
+                pt.append(f'**{k[0:3].upper()}** {v} ({ability_score_modifier(int(v)):+d})' + br)
+        elif rules == '2024':
+            pt.append(f'| Ability | Score | Mod | Save |')
+            pt.append(f'|:-------:|------:|:---:|:----:|')
+            for k, v in self.ability_scores.items():
+                m = ability_score_modifier(int(v))
+                s = self.saving_throws.get(k, m)
+                pt.append(f'| **{k[0:3].upper()}** | {v:3d} | {m:+4d} | {s:+5d} |')
+        pt.append('')
+
+        ## tidbits
+        if self.saving_throws: 
+            if rules == '2014':
+                pt.append('**Saving Throws** ' + ', '.join([f'{k[0:3].upper()} {v:+d}' for k, v in self.saving_throws.items()]) + br)
+        
+        if self.skills: pt.append('**Skills** ' + ', '.join([f'{k} {v:+d}' for k, v in self.skills.items()]) + br)
+
+        if self.damage_vulnerabilities: 
+            if rules == '2014':
+                pt.append(f'**Damage Vulnerabilities** {self.damage_vulnerabilities}' + br)
+            elif rules == '2024':
+                pt.append(f'**Vulnerabilities** {self.damage_vulnerabilities}' + br)
+        
+        if self.damage_resistances: 
+            if rules == '2014':
+                pt.append(f'**Damage Resistances** {self.damage_resistances}' + br)
+            elif rules == '2024':
+                pt.append(f'**Resistances** {self.damage_resistances}' + br)
+
+        if rules == '2014':
+            if self.damage_immunities: 
+                pt.append(f'**Damage Immunities** {self.damage_immunities}' + br)
+            
+            if self.condition_immunities: 
+                pt.append(f'**Condition Immunities** {self.condition_immunities}' + br)
+
+        elif rules == '2024':
+            immunities = []
+            if self.damage_immunities:    immunities.append(self.damage_immunities)
+            if self.condition_immunities: immunities.append(self.condition_immunities)
+            if immunities:
+                pt.append('**Immunities** ' + '; '.join(immunities) + br)
+        
+        if self.senses:
+            if rules == '2014':
+                pt.append('**Senses** ' + ', '.join([f'{k} {v}' for k, v in self.senses.items()]) + br)
+            
+            elif rules == '2024': 
+                senses = ', '.join([f'{k} {v}' for k, v in self.senses.items() if k != 'Passive Perception'])
+                senses += '; Passive Perception ' + str(self.senses['Passive Perception'])
+                pt.append(f'**Senses** {senses}' + br)
+        
+        if self.languages: pt.append(f'**Languages** {self.languages}' + br)
+
+        if type(self.proficiency_bonus) is int:
+            pb = f'{self.proficiency_bonus:+d}'
+        else:
+            pb = f'{self.proficiency_bonus}'
+        
+        if self.challenge:
+            if rules == '2014':
+                pt.append(f'**Challenge** {self.challenge} ({self.xp:,d} XP)' + br)
+            elif rules == '2024':
+                pt.append(f'**CR** {self.challenge} (XP {self.xp}; PB {pb})' + br)
+        
+        if self.proficiency_bonus:
+            if rules == '2014':
+                pt.append(f'**Proficiency Bonus** {pb}' + br)
+
+        pt.append('')
+
+        def feature_to_md(f, feature_type='feature'):
+            if type(f) is str: return f + br
+
+            name = f['name']
+            if feature_type == 'feature':
+                name = f'_**{name}.**_ '
+            elif feature_type == 'option':
+                name = f'**{name}.** '
+            
+            ft = []
+            for line in f['description']:
+                if type(line) is dict:
+                    ft.append(option_list_to_md(line))
+                else:
+                    ft.append(line)
+            return name + f'{br}\n'.join(ft) + br
+
+        def option_list_to_md(option_list):
+            list_type = option_list['list_type']
+            i = 0
+            ot = []
+            for li in option_list['list_items']:
+                i += 1
+                prefix = f' {i}.' if list_type == 'ordered' else ' *'
+                ot.append(f'{prefix} {feature_to_md(li, feature_type="option")}')
+            
+            return '\n'.join(ot)
+
+        # traits
+        hd = (int(header[1]) + 1) * '#'
+        if self.traits:
+            pt.append(f'{hd} Traits')
+            for trait in self.traits:
+                pt.append(trait.to_markdown(**kwargs))
+            pt.append('')
+
+        # actions
+        if self.actions:
+            pt.append(f'{hd} Actions')
+            for action in self.actions:
+                pt.append(action.to_markdown(**kwargs))
+            pt.append('')
+
+        # bonus actions
+        if self.bonus_actions:
+            pt.append(f'{hd} Bonus Actions')
+            for action in self.bonus_actions:
+                pt.append(action.to_markdown(**kwargs))
+            pt.append('')
+
+        # reactions
+        if self.reactions:
+            pt.append(f'{hd} Reactions')
+            for action in self.reactions:
+                pt.append(action.to_markdown(**kwargs))
+            pt.append('')
+
+        # legendary actions
+        if self.legendary_actions:
+            pt.append(f'{hd} Legendary Actions')
+            for action in self.legendary_actions:
+                pt.append(action.to_markdown(**kwargs))
+            pt.append('')
+
+        # legendary actions
+        if self.mythic_actions:
+            pt.append(f'{hd} Mythic Actions')
+            for action in self.mythic_actions:
+                pt.append(action.to_markdown(**kwargs))
+            pt.append('')
+
+        # roleplaying information
+        if self.roleplaying_information:
+            pt.append(f'{hd} Roleplaying Information')
+            for action in self.roleplaying_information:
+                pt.append(action.to_markdown(**kwargs))
+            pt.append('')
+
+        if self.figure:
+            pt.append(self.figure.to_markdown() + '\n')
+        
+        return '\n'.join(pt)
+    
     def to_str(self, rules='2024'):
         """
         Converts the monster to a plain text string.
@@ -292,49 +509,49 @@ class Monster(Content):
         if self.traits:
             pt.append('Traits')
             for trait in self.traits:
-                pt.append(feature_to_str(trait))
+                pt.append(trait.to_str())
             pt.append('')
 
         # actions
         if self.actions:
             pt.append('Actions')
             for action in self.actions:
-                pt.append(feature_to_str(action))
+                pt.append(action.to_str())
             pt.append('')
 
         # bonus actions
         if self.bonus_actions:
             pt.append('Bonus Actions')
             for action in self.bonus_actions:
-                pt.append(feature_to_str(action))
+                pt.append(action.to_str())
             pt.append('')
 
         # reactions
         if self.reactions:
             pt.append('Reactions')
             for action in self.reactions:
-                pt.append(feature_to_str(action))
+                pt.append(action.to_str())
             pt.append('')
 
         # legendary actions
         if self.legendary_actions:
             pt.append('Legendary Actions')
             for action in self.legendary_actions:
-                pt.append(feature_to_str(action))
+                pt.append(action.to_str())
             pt.append('')
 
         # legendary actions
         if self.mythic_actions:
             pt.append('Mythic Actions')
             for action in self.mythic_actions:
-                pt.append(feature_to_str(action))
+                pt.append(action.to_str())
             pt.append('')
 
         # roleplaying information
         if self.roleplaying_information:
             pt.append('Roleplaying Information')
             for action in self.roleplaying_information:
-                pt.append(feature_to_str(action))
+                pt.append(action.to_str())
             pt.append('')
         
         return '\n'.join(pt)
