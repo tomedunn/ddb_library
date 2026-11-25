@@ -25,6 +25,8 @@ class Table(Content):
             tab = tab.find(['h1','h2','h3','h4','h5'])
             if tab:
                 self.id = tab.get('id', None)
+        if self.url and self.id:
+            self.url = self.url.split('#')[0] + '#' + self.id
 
         self.head = []
         thead = soup.find('thead')
@@ -80,14 +82,17 @@ class Table(Content):
         # name
         if self.name: 
             hd = int(header[1]) * '#'
-            pt.append(f'{hd} {self.name}')
+            if self.url:
+                pt.append(f'{hd} [{self.name}]({self.url})')
+            else:
+                pt.append(f'{hd} {self.name}')
 
         if self.head:
             pt.append('| ' + ' | '.join(self.head[0]) + ' |')
             pt.append('|' + '|'.join([':-----' for h in self.head[0]]) + '|')
 
-        for row in self.body:
-            pt.append('| ' + ' | '.join(row) + ' |')
+        for row, tags in zip(self.body, self.body_tags):
+            pt.append('| ' + ' | '.join([f'**{r}**' if t == 'th' else r for r, t in zip(row,tags)]) + ' |')
 
         return '\n'.join(pt)
     
