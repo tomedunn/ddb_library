@@ -16,6 +16,11 @@ class Figure(Content):
         """
         soup = BeautifulSoup(self.html.replace('\n',''), 'html.parser')
 
+        # header
+        tag = soup.find('figure')
+        if self.url and tag:
+            self.url = self.url.split('#')[0] + '#' + tag['id']
+        
         tag = soup.find('span', class_='artist-credit')
         if tag: self.artist = tag.get_text()
     
@@ -48,4 +53,8 @@ class Figure(Content):
             Markdown figure.
         """
 
-        return f'![]({self.src})'
+        text = f'![]({self.src})'
+        if self.url:
+            text = f'[{text}]({self.url})'
+        
+        return text
