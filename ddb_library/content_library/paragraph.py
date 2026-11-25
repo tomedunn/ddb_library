@@ -1,6 +1,6 @@
 class Paragraph:
-    def __init__(self, **kwargs):
-        self.text = kwargs.get('text', '')
+    def __init__(self, text='', **kwargs):
+        self.text = text
 
     def to_dict(self):
         return self.text
