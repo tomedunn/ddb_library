@@ -231,8 +231,8 @@ class Figure(Content):
         # header
         tag = soup.find('figure')
         if tag:
-            self.id = tag['id']
-            if self.url:
+            self.id = tag.get('id', None)
+            if self.url and self.id:
                 self.url = self.url.split('#')[0] + '#' + self.id
         
         tag = soup.find('span', class_='artist-credit')
