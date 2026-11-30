@@ -111,6 +111,8 @@ def __process_content__(content):
             return Blockquote(**content)
         elif content['content_type'] == 'Feature':
             return Feature(**content)
+        elif content['content_type'] == 'Figure':
+            return Figure(**content)
         elif content['content_type'] == 'List':
             return List(**content)
         elif content['content_type'] == 'Monster':
@@ -822,9 +824,9 @@ class Monster(Content):
         self.legendary_actions = kwargs.get('legendary actions', [])
         self.mythic_actions = kwargs.get('mythic actions', [])
         self.roleplaying_information = kwargs.get('roleplaying information', [])
-        self.__process_contents__()
 
         self.figure = kwargs.get('figure', None)
+        self.__process_contents__()
 
         self.html = kwargs.get('html', None)
         if self.html: self.__process_html__(**kwargs)
@@ -840,6 +842,7 @@ class Monster(Content):
         self.legendary_actions = [__process_content__(c) for c in self.legendary_actions]
         self.mythic_actions = [__process_content__(c) for c in self.mythic_actions]
         self.roleplaying_information = [__process_content__(c) for c in self.roleplaying_information]
+        if self.figure: self.figure = __process_content__(self.figure)
     
     def __process_html__(self, **kwargs):
         mon = construct_monster(self.html, rules='2014', debugging=kwargs.get('debugging', False))

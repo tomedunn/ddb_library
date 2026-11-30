@@ -682,9 +682,9 @@ def parse_roleplaying_information(html, **kwargs):
 def parse_figure(html, **kwargs):
     debugging = kwargs.get('debugging', False)
 
-    figure = Figure(html=html)
+    figure = dict(content_type='Figure', html=html)
 
-    if debugging: print(figure.to_dict())
+    if debugging: print(figure)
     
     return {'figure': figure}
 

@@ -138,6 +138,13 @@ def test_init_from_html():
         <p><strong>CR</strong> 1/2 (XP 100; PB +2)</p>
         <p class="monster-header">Actions</p>
         <p><strong><em>Feature Name.</em></strong> <em>Melee Attack Roll:</em> +5, reach 5 ft. <em>Hit:</em> 5 (1d4 + 3) Bludgeoning damage.</p>
+        <figure id="testimage">
+            <span class="artist-credit">Artist Name</span>
+            <a href="website-url/image.jpg">
+                <img src="website-url/image.jpg">
+            </a>
+            <figcaption>a test figure for a figure test</figcaption>
+        </figure>
     </div>
     """
 
@@ -208,7 +215,14 @@ def test_init_from_html():
         'legendary actions': [],
         'mythic actions': [],
         'roleplaying information': [],
-        'figure': None
+        'figure': {
+            'content_type': 'Figure',
+            'book_path': None,
+            'url': None,
+            'artist': 'Artist Name',
+            'src': 'website-url/image.jpg',
+            'caption': 'a test figure for a figure test',
+        }
     }
 
 
