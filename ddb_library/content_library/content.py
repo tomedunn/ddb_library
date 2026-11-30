@@ -24,7 +24,7 @@ class Content:
         book : str
             The name of the book the encounter comes from.
         """
-        return self.book_path.split('; ')[0]
+        return self.book_path.split(';')[0]
 
     def book_path_list(self):
         """
@@ -35,4 +35,4 @@ class Content:
         book_path : list
             The book_path in list form.
         """
-        return self.book_path.split('; ')[0]
+        return self.book_path.split(';')
