@@ -1,10 +1,5 @@
+from .components import *
 from .encounter import *
-from .figure import *
-from .item import *
-from .magic_item import *
-from .monster import *
-from .spell import *
-from .table import *
 from .treasure import *
 import json
 import re

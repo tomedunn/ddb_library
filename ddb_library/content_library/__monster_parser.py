@@ -4,11 +4,6 @@ Functions:
 
     construct_monster(BeautifulSoup) -> dict
 """
-from .figure import Figure
-from .feature import Feature
-from .list import List
-from .option import Option
-from .paragraph import Paragraph
 from bs4 import BeautifulSoup
 import re
 
@@ -299,8 +294,7 @@ def parse_abilities(html, debugging=False):
     tag = soup.contents[0]
 
     abilities = {}
-    if 'monster--stats' in tag['class']: # 389
-        #print('v1')
+    if 'monster--stats' in tag['class']:
         abilities['ability scores'] = {}
 
         c = tag.find('p')
@@ -319,8 +313,7 @@ def parse_abilities(html, debugging=False):
             c = c.find_next_sibling('p')
             abilities['ability scores'][ability] = score
     
-    elif 'stat-block-ability-scores' in tag['class']: # 1928
-        #print('v2')
+    elif 'stat-block-ability-scores' in tag['class']:
         abilities['ability scores'] = {}
         for div in tag.find_all('div', class_='stat-block-ability-scores-stat'):
             ability = div.find('div', class_='stat-block-ability-scores-heading').get_text(' ', strip=True)
@@ -336,8 +329,7 @@ def parse_abilities(html, debugging=False):
             score = int(m['score'])
             abilities['ability scores'][ability] = score
 
-    elif 'stats' in tag['class']: # 502
-        #print('v3')
+    elif 'stats' in tag['class']:
         abilities['ability scores'] = {}
         abilities['saving throws'] = {}
         for tr in tag.find_all('tr'):
@@ -352,9 +344,7 @@ def parse_abilities(html, debugging=False):
                 tr.get_text(' ', strip=True),
                 re.IGNORECASE,
             )
-            if not m: 
-                #print(tr.get_text(' ', strip=True))
-                continue
+            if not m: continue
 
             ability = ABILITY_SCORE_DECODER.get(m.group('ability').upper(), m.group('ability').title())
             score = int(m.group('score'))
@@ -577,7 +567,7 @@ def parse_traits(html, **kwargs):
     while tag:
         line_type = _line_type(tag)
         if line_type == 'description':
-            traits.append(Paragraph(text=tag.get_text().strip()))
+            traits.append(tag.get_text().strip())
         elif line_type in ['trait','option']:
             break
         else:
@@ -589,20 +579,20 @@ def parse_traits(html, **kwargs):
     while tag:
         m = re_trait.match(tag.get_text())
         if not m and debugging: print(tag.get_text())
-        trait = dict(name=m['full_name'], description=[Paragraph(text=m['description'])])
+        trait = dict(content_type='Feature', name=m['full_name'], description=[m['description']])
         tag = tag.next_sibling
         while tag:
             line_type = _line_type(tag)
             if line_type == 'option':
                 m = re_trait.match(tag.get_text())
                 if not m: print(tag.get_text())
-                trait['description'].append(Option(name=m['full_name'], description=[Paragraph(text=m['description'])]))
+                trait['description'].append(dict(content_type='Option', name=m['full_name'], description=[m['description']]))
 
             elif line_type == 'description':
-                trait['description'].append(Paragraph(text=tag.get_text().strip()))
+                trait['description'].append(tag.get_text().strip())
 
             elif line_type == 'list':
-                trait['description'].append(List(html=str(tag)))
+                trait['description'].append(dict(content_type='List', html=str(tag)))
                 
             elif line_type == 'trait':
                 break
@@ -611,7 +601,7 @@ def parse_traits(html, **kwargs):
                 pass
             tag = tag.next_sibling
         if debugging: print(trait)
-        traits.append(Feature(**trait))
+        traits.append(trait)
 
     return {'traits': traits}
 
@@ -655,7 +645,7 @@ def parse_roleplaying_information(html, **kwargs):
     while tag:
         line_type = _line_type(tag)
         if line_type == 'description':
-            traits.append(Paragraph(text=tag.get_text().strip()))
+            traits.append(tag.get_text().strip())
         elif line_type == 'trait':
             break
         else:
@@ -673,19 +663,19 @@ def parse_roleplaying_information(html, **kwargs):
             tag.get_text(),
         )
         if debugging and not m: print(tag.get_text())
-        trait = dict(name=m['full_name'], description=[Paragraph(text=m['description'])])
+        trait = dict(content_type='Option', name=m['full_name'], description=[m['description']])
         tag = tag.next_sibling
         while tag:
             line_type = _line_type(tag)
             if line_type == 'description':
-                trait['description'].append(Paragraph(text=tag.get_text().strip()))
+                trait['description'].append(tag.get_text().strip())
             elif line_type == 'trait':
                 break
             else:
                 pass
             tag = tag.next_sibling
         if debugging: print(trait)
-        traits.append(Option(**trait))
+        traits.append(trait)
 
     return {'roleplaying information': traits}
 
@@ -715,7 +705,7 @@ def splitup_html(html, debugging=False):
         'figure': '',
     }
 
-    soup = BeautifulSoup(html.replace('\n',''), 'html.parser')
+    soup = BeautifulSoup(re.sub(r'\n\s*', '', html), 'html.parser')
     if soup.contents[0].name == 'div':
         soup.contents[0].unwrap()
 
@@ -750,14 +740,10 @@ def splitup_html(html, debugging=False):
 
     # the rest
     while tag:
-        #print(tag)
         section = tag.get_text(' ', strip=True).lower()
         if section in sections:
-            #s = BeautifulSoup('', 'html.parser')
             tag = tag.next_sibling
             while tag:
-                #if not tag.name: continue
-                #print(tag)
                 if tag.get_text(' ', strip=True).lower() in sections:
                     break
                 elif tag.name in ['figure']:
