@@ -18,7 +18,7 @@ def test_init_from_dict():
 def test_to_markdown():
     content_dict = {
         'content_type': 'Feature',
-        'book_path': 'book name; chapter name; section name',
+        'book_path': 'book name;chapter name;section name',
         'url': 'website-url#section',
         'name': 'Feature Name.',
         'description': [

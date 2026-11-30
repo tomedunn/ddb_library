@@ -7,7 +7,7 @@ def test_init_from_dict():
         'id': '12345-monster-name',
         'name': 'Monster Name',
         'url': 'website-url#section-ref',
-        'book_path': 'book name; chapter name; section name',
+        'book_path': 'book name;chapter name;section name',
         'size': 'Medium',
         'type': 'Beast',
         'subtype': None,
@@ -143,7 +143,7 @@ def test_init_from_html():
 
     content = dbl.Monster(
         url='website-url#monster-ref',
-        book_path='book name; chapter name; section name',
+        book_path='book name;chapter name;section name',
         html=content_html,
         debugging=True,
     )
@@ -152,7 +152,7 @@ def test_init_from_html():
         'id': '12345-monster-name',
         'name': 'Monster Name',
         'url': 'website-url#monster-ref',
-        'book_path': 'book name; chapter name; section name',
+        'book_path': 'book name;chapter name;section name',
         'size': 'Medium',
         'type': 'Beast',
         'subtype': None,
@@ -219,7 +219,7 @@ def test_to_markdown():
         'id': '12345-monster-name',
         'name': 'Monster Name',
         'url': 'website-url#section-ref',
-        'book_path': 'book name; chapter name; section name',
+        'book_path': 'book name;chapter name;section name',
         'size': 'Medium',
         'type': 'Beast',
         'subtype': None,

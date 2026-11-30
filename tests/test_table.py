@@ -6,7 +6,7 @@ def test_init_from_dict():
         'content_type': 'Table',
         'id': 'test-table',
         'name': 'Test Table',
-        'book_path': 'book name; chapter name; section name',
+        'book_path': 'book name;chapter name;section name',
         'url': 'website-url#test-table',
         'head': [
             ['col 1','col 2'],
@@ -122,7 +122,7 @@ def test_to_markdown_no_name():
         'content_type': 'Table',
         'id': 'test-table',
         'name': None,
-        'book_path': 'book name; chapter name; section name',
+        'book_path': 'book name;chapter name;section name',
         'url': 'website-url#test-table',
         'head': [
             ['col 1','col 2'],
@@ -151,7 +151,7 @@ def test_to_markdown_no_url():
         'content_type': 'Table',
         'id': 'test-table',
         'name': 'Test Table',
-        'book_path': 'book name; chapter name; section name',
+        'book_path': 'book name;chapter name;section name',
         'url': None,
         'head': [
             ['col 1','col 2'],
@@ -181,7 +181,7 @@ def test_to_markdown_with_url():
         'content_type': 'Table',
         'id': 'test-table',
         'name': 'Test Table',
-        'book_path': 'book name; chapter name; section name',
+        'book_path': 'book name;chapter name;section name',
         'url': 'website-url#test-table',
         'head': [
             ['col 1','col 2'],

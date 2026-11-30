@@ -6,7 +6,7 @@ def test_init_from_dict():
         'content_type': 'Item',
         'id': '12345-item-name',
         'name': 'Item Name',
-        'book_path': 'book name; chapter name; section name',
+        'book_path': 'book name;chapter name;section name',
         'url': 'website-url#section-ref',
         'description': [
             'Paragraph 1.',
@@ -14,7 +14,7 @@ def test_init_from_dict():
         ],
         'figure': {
             'content_type': 'Figure',
-            'book_path': 'book name; chapter name; section name',
+        'book_path': 'book name;chapter name;section name',
             'url': 'website-url#section-ref',
             'artist': 'artist name',
             'src': 'website-url/image.jpg',
@@ -32,7 +32,7 @@ def test_to_markdown_no_figure():
         'content_type': 'Item',
         'id': '12345-item-name',
         'name': 'Item Name',
-        'book_path': 'book name; chapter name; section name',
+        'book_path': 'book name;chapter name;section name',
         'url': 'website-url#section-ref',
         'description': [
             'Paragraph 1.',
@@ -55,7 +55,7 @@ def test_to_markdown_with_figure():
         'content_type': 'Item',
         'id': '12345-item-name',
         'name': 'Item Name',
-        'book_path': 'book name; chapter name; section name',
+        'book_path': 'book name;chapter name;section name',
         'url': 'website-url#section-ref',
         'description': [
             'Paragraph 1.',
@@ -63,7 +63,7 @@ def test_to_markdown_with_figure():
         ],
         'figure': {
             'content_type': 'Figure',
-            'book_path': 'book name; chapter name; section name',
+        'book_path': 'book name;chapter name;section name',
             'url': 'website-url#section-ref',
             'artist': 'artist name',
             'src': 'website-url/image.jpg',

@@ -3,7 +3,7 @@ import ddb_library as dbl
 def test_init_from_dict():
     list_dict = {
         'content_type': 'List',
-        'book_path': 'book name; chapter name; section name',
+        'book_path': 'book name;chapter name;section name',
         'url': 'website-url#section',
         'list_type': 'unordered',
         'list_items': [
@@ -62,7 +62,7 @@ def test_init_from_html_unordered():
 def test_to_markdown_ordered():
     list_dict = {
         'content_type': 'List',
-        'book_path': 'book name; chapter name; section name',
+        'book_path': 'book name;chapter name;section name',
         'url': 'website-url#section',
         'list_type': 'ordered',
         'list_items': [
@@ -81,7 +81,7 @@ def test_to_markdown_ordered():
 def test_to_markdown_unordered():
     list_dict = {
         'content_type': 'List',
-        'book_path': 'book name; chapter name; section name',
+        'book_path': 'book name;chapter name;section name',
         'url': 'website-url#section',
         'list_type': 'unordered',
         'list_items': [

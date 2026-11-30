@@ -80,7 +80,7 @@ def test_init_from_html_no_figure():
 def test_to_markdown_no_url():
     fig_dict = {
         'content_type': 'Figure',
-        'book_path': 'book name; chapter name; section name',
+        'book_path': 'book name;chapter name;section name',
         'url': None,
         'artist': 'artist name',
         'src': 'website-url/image.jpg',
@@ -95,7 +95,7 @@ def test_to_markdown_no_url():
 def test_to_markdown_with_url():
     fig_dict = {
         'content_type': 'Figure',
-        'book_path': 'book name; chapter name; section name',
+        'book_path': 'book name;chapter name;section name',
         'url': 'website-url#section-ref',
         'artist': 'artist name',
         'src': 'website-url/image.jpg',
