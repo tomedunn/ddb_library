@@ -21,7 +21,7 @@ jobs:
       - name: Install Dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install pdoc
+          pip install pdoc beautifulsoup4
       - name: Run Pdoc
         run: |
           pdoc -o dist ddb_library
