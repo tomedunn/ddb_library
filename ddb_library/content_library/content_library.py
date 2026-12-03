@@ -27,6 +27,19 @@ class ContentLibrary:
     def __repr__(self):
         return f'{self.to_dict()}'
 
+    def apply_encounter_xp_dict(self, xp_dict):
+        """
+        Attempts to assign a monster XP value to monsters in each `Encounter` in this library.
+
+        Parameters
+        ----------
+        xp_dict : dict
+            A dictionary with monster `id` keys and monster `XP` values.
+        """
+        for c in self.contents:
+            if type(c) is Encounter:
+                c.apply_xp_dict(xp_dict)
+
     def from_json_file(self, file):
         """
         Loads content from a JSON file.
@@ -122,6 +135,13 @@ class ContentLibrary:
                     self.contents.append(e)
             else:
                 self.contents.append(e)
+
+        # create XP lookup dictionary
+        monster_xp = {}
+        for c in self.contents:
+            if type(c) is Monster:
+                monster_xp[c.id] = c.xp
+        self.apply_encounter_xp_dict(monster_xp)
 
     def summary(self):
         summary = {

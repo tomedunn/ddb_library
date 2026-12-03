@@ -1,6 +1,6 @@
 from .content import *
 from bs4 import BeautifulSoup
-import numpy as np
+import math
 import re
 import uuid
 
@@ -15,23 +15,9 @@ class Encounter(Content):
         self.enemies = kwargs.get('enemies', self.enemies)
         self.html = kwargs.get('html', None)
 
-        if self.html: self.__process_html()
+        if self.html: self.__process_html__()
 
-    def __repr__(self):
-        return f'{self.to_dict()}'
-
-    def to_dict(self):
-        return {
-            'content_type': 'Encounter',
-            'id': self.id,
-            'book_path': self.book_path,
-            'type': self.type,
-            'allies': self.allies,
-            'bystanders': self.bystanders,
-            'enemies': self.enemies,
-        }
-
-    def __process_html(self):
+    def __process_html__(self):
         TEXT_TO_NUMBER = {
             'one': 1,
             'two': 2,
@@ -57,7 +43,7 @@ class Encounter(Content):
             '.': 1,
         }
 
-        soup = BeautifulSoup(self.html, 'html.parser')
+        soup = BeautifulSoup(self.html.replace('\n',''), 'html.parser')
 
         enemies = []
         number = 1
@@ -70,7 +56,7 @@ class Encounter(Content):
                     monster = c['href'].split('/')[-1]
                     m = re.match(r'^(?P<id_num>\d+)-.*$', monster)
                     if not m: continue
-                    enemies += [(number, monster)]
+                    enemies += [(number, monster, None)]
                     number = 1
                 elif not c.name:
                     m = re.match(r'.*\b(?P<number>\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|dozen|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|\.)\b', c.get_text('', strip=False), re.IGNORECASE)
@@ -86,20 +72,34 @@ class Encounter(Content):
                         monster = c.a['href'].split('/')[-1]
                         m = re.match(r'^(?P<id_num>\d+)-.*$', monster)
                         if not m: continue
-                        enemies += [(number, monster)]
+                        enemies += [(number, monster, None)]
                         number = 1
 
                 else:
                     pass
 
         self.enemies = enemies
-        
+
+    def __repr__(self):
+        return f'{self.to_dict()}'
+
+    def to_dict(self):
+        return {
+            'content_type': 'Encounter',
+            'id': self.id,
+            'book_path': self.book_path,
+            'type': self.type,
+            'allies': self.allies,
+            'bystanders': self.bystanders,
+            'enemies': self.enemies,
+        }
+
     def allies_xp_values(self):
         """
         Returns a list of XP values for the ally monsters in the encounter.
 
         Returns
-        ----------
+        -------
         xp_vals : list
             The XP values for each ally monster in the encounter.
         """
@@ -109,6 +109,22 @@ class Encounter(Content):
         
         return xp_vals
 
+    def apply_xp_dict(self, xp_dict):
+        """
+        Updates XP values using the given ``dict``.
+
+        XP values for allies, bystanders, and enemies are updated to the values listed in the given dictionary that
+        correspond to their listed monster `id` values.
+
+        Parameters
+        ----------
+        xp_dict : dict
+            A dictionary with monster `id` keys and monster `XP` values.
+        """
+        self.allies     = [(n, id, xp_dict.get(id, xp)) for n, id, xp in self.allies]
+        self.bystanders = [(n, id, xp_dict.get(id, xp)) for n, id, xp in self.bystanders]
+        self.enemies    = [(n, id, xp_dict.get(id, xp)) for n, id, xp in self.enemies]
+
     def enemy_cr_values_from_xp(self):
         """
         Returns a list of CR values for the enemy monsters in the encounter.
@@ -116,7 +132,7 @@ class Encounter(Content):
         These CR values are determined from the monsters' XP values, which may differ from the default values for each CR.
 
         Returns
-        ----------
+        -------
         cr_vals : list
             The CR values for each enemy monster in the encounter.
         """
@@ -126,14 +142,21 @@ class Encounter(Content):
         CR_VALS = [0, 1/8, 1/4, 1/2, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 
             14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30]
         
-        def _find_nearest_loc(array, value):
-            array = np.asarray(array)
-            idx = (np.abs(array - value)).argmin()
+        def __find_nearest_loc__(array, value):
+            """Find the index of the array element closest to the given value"""
+            idx = -1
+            dmin = None
+            for i in range(len(array)):
+                d = abs(array[i] - value)
+                if not dmin or d < dmin:
+                    dmin = d
+                    idx = i
+
             return idx
         
         cr_vals = []
         for xp in self.enemy_xp_values():
-            id = _find_nearest_loc(XP_VALS, xp)
+            id = __find_nearest_loc__(XP_VALS, xp)
             cr_vals.append(CR_VALS[id])
         return cr_vals
 
@@ -142,7 +165,7 @@ class Encounter(Content):
         Returns a list of monster Ids for the enemy monsters in the encounter.
 
         Returns
-        ----------
+        -------
         ids : list
             The monster ids for each enemy monster in the encounter.
         """
@@ -157,7 +180,7 @@ class Encounter(Content):
         Returns a list of XP values for the enemy monsters in the encounter.
 
         Returns
-        ----------
+        -------
         xp_vals : list
             The XP values for each enemy monster in the encounter.
         """
@@ -172,7 +195,7 @@ class Encounter(Content):
         Returns the total XP value of all enemy monsters in the encounter.
 
         Returns
-        ----------
+        -------
         xp_total : float
             The total of all enemy monster XP values in the encounter.
         """
@@ -192,7 +215,7 @@ class Encounter(Content):
             The version of the encounter building rules used for the calculation. Default value ``'2014'``.
 
         Returns
-        ----------
+        -------
         xp_total : float
             The adjusted total XP for the encounter.
         """
@@ -201,14 +224,18 @@ class Encounter(Content):
             pc_count -- number of PCs in the encounter
             npc_count -- number of NPCs in the encounter
             """
-            n_array = np.asarray([1,2,3,7,11,15])
-            m_array = np.asarray([0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0])
-            i = 1 + n_array[n_array <= max(npc_count,1)].argmax()
+            n_list = [1,2,3,7,11,15]
+            m_list = [0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0]
+            for i in range(len(n_list)):
+                if n_list[i] > npc_count: break
+            else:
+                i += 1
+
             if pc_count >= 6:
                 i -= 1
             elif pc_count <= 2:
                 i += 1
-            return m_array[i]
+            return m_list[i]
         
         if rules == '2014':
             em = encounter_multiplier_2024_DMG(len(pc_levels), len(self.enemy_xp_values()))
@@ -218,6 +245,6 @@ class Encounter(Content):
         elif rules == 'tfb':
             xp_vals = self.enemy_xp_values()
             xp_total = sum(xp_vals)
-            xp_square = sum(np.sqrt(xp_vals))**2
+            xp_square = sum([math.sqrt(xp) for xp in xp_vals])**2
             xp_multi = 0.5*(xp_square - xp_total)
             return xp_total + xp_multi*0.3
