@@ -94,6 +94,21 @@ class Encounter(Content):
             'enemies': self.enemies,
         }
 
+    def all_creatures_have_xp(self, groups=['allies','bystanders','enemies']):
+        if 'allies' in groups:
+            for n, id, xp in self.allies:
+                if not xp: return False
+
+        if 'bystanders' in groups:
+            for n, id, xp in self.bystanders:
+                if not xp: return False
+
+        if 'enemies' in groups:
+            for n, id, xp in self.enemies:
+                if not xp: return False
+
+        return True
+
     def allies_xp_values(self):
         """
         Returns a list of XP values for the ally monsters in the encounter.
@@ -174,35 +189,8 @@ class Encounter(Content):
             ids.extend(monster[0]*[monster[1]])
         
         return ids
-    
-    def enemy_xp_values(self):
-        """
-        Returns a list of XP values for the enemy monsters in the encounter.
 
-        Returns
-        -------
-        xp_vals : list
-            The XP values for each enemy monster in the encounter.
-        """
-        xp_vals = []
-        for monster in self.enemies:
-            xp_vals.extend(monster[0]*[monster[2]])
-        
-        return xp_vals
-
-    def enemy_xp_total(self):
-        """
-        Returns the total XP value of all enemy monsters in the encounter.
-
-        Returns
-        -------
-        xp_total : float
-            The total of all enemy monster XP values in the encounter.
-        """
-        
-        return sum(self.enemy_xp_values())
-
-    def adjusted_enemy_xp_total(self, pc_levels, rules='2014'):
+    def enemy_xp_adjusted_total(self, pc_levels, rules='2014'):
         """
         Returns the adjusted XP total for the encounter.
 
@@ -248,3 +236,30 @@ class Encounter(Content):
             xp_square = sum([math.sqrt(xp) for xp in xp_vals])**2
             xp_multi = 0.5*(xp_square - xp_total)
             return xp_total + xp_multi*0.3
+
+    def enemy_xp_values(self):
+        """
+        Returns a list of XP values for the enemy monsters in the encounter.
+
+        Returns
+        -------
+        xp_vals : list
+            The XP values for each enemy monster in the encounter.
+        """
+        xp_vals = []
+        for monster in self.enemies:
+            xp_vals.extend(monster[0]*[monster[2]])
+        
+        return xp_vals
+
+    def enemy_xp_total(self):
+        """
+        Returns the total XP value of all enemy monsters in the encounter.
+
+        Returns
+        -------
+        xp_total : float
+            The total of all enemy monster XP values in the encounter.
+        """
+        
+        return sum(self.enemy_xp_values())
