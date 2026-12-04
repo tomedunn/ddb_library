@@ -8,6 +8,7 @@ This Python module provides tools for managing and parsing books from D&D Beyond
 
 - [Installation](#installation)
   - [Dependencies](#dependencies)
+- [API Documentation](#api-documentation)
 - [File Structure](#file-structure)
 - [Creating a New Library](#creating-a-new-library)
 - [Saving a Library](#saving-a-library)
@@ -35,6 +36,10 @@ import ddb_library
 This module uses the following external Python libraries, which will need to be installed locally in order to work.
 
  * [BeautifulSoup](https://www.crummy.com/software/BeautifulSoup/)
+
+## API Documentation
+
+[pdoc generated documentation](https://tomedunn.github.io/ddb_library/apidoc/latest)
 
 ## File Structure
 
