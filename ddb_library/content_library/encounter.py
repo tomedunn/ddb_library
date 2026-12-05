@@ -5,7 +5,45 @@ import re
 import uuid
 
 class Encounter(Content):
+    """An encounter"""
+
     def __init__(self, **kwargs):
+        """
+        Constructor
+
+        Parameters
+        ----------
+        id : str
+            A unique identifier. If ``None`` then a random ``id`` is generated using ``uuid.uuid4()``.
+        
+        type : str
+            The type of encounter. Typically, either ``'combat'`` or ``'non-combat'``.
+        
+        book_path : str
+            A string constructed from header names that indicate the treasure's location in its book.
+        
+        allies : list
+            The characters in the encounter that are friendly to the player characters.
+            Each entry is a ``tuple`` with the following format ``(n, id, xp)`` where ``n`` is the number 
+            of creatures, ``id`` is the identifier for the creatures, and ``xp`` is the XP associated with
+            that creature ``id``.
+        
+        bystanders : list
+            The characters in the encounter that are indifferent to the player characters.
+            Each entry is a ``tuple`` with the following format ``(n, id, xp)`` where ``n`` is the number 
+            of creatures, ``id`` is the identifier for the creatures, and ``xp`` is the XP associated with
+            that creature ``id``.
+        
+        enemies : list
+            The characters in the encounter that are hostile to the player characters.
+            Each entry is a ``tuple`` with the following format ``(n, id, xp)`` where ``n`` is the number 
+            of creatures, ``id`` is the identifier for the creatures, and ``xp`` is the XP associated with
+            that creature ``id``.
+        
+        html : str
+            HTML containing a description of the encounter. If provided it will be parsed for characters.
+            All characters are defaulted to enemies.
+        """
         self.id = kwargs.get('id', str(uuid.uuid4()))
         self.type = kwargs.get('type', None)
         self.book_path = kwargs.get('book_path', None)

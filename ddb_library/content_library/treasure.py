@@ -5,25 +5,36 @@ import uuid
 
 
 class Treasure(Content):
+    """A collection of items, magic items, or gold."""
+
     def __init__(self, **kwargs):
+        """
+        Constructor
+
+        Parameters
+        ----------
+        id : str
+            A unique identifier. If ``None`` then a random ``id`` is generated using ``uuid.uuid4()``.
+        
+        book_path : str
+            A string constructed from header names that indicate the treasure's location in its book.
+        
+        treasure : list
+            A collection of ``tuple`` in the form ``(n, item)`` consisting of the number of items ``n`` and 
+            an item reference ``item``. For items and magic items the item reference should take the form
+            of D&D Beyond item id or magic item id. For everything else, including gold, the item reference should
+            be a plain text description.
+        
+        html : str
+            HTML containing a description of the treasure. If provided it will be parsed for treasure.
+        """
         self.id = kwargs.get('id', str(uuid.uuid4()))
         self.book_path = kwargs.get('book_path', None)
         self.treasure = kwargs.get('treasure', [])
         self.html = kwargs.get('html', None)
         if self.html: self.__process_html()
 
-    def __repr__(self):
-        return f'{self.to_dict()}'
-
-    def to_dict(self):
-        return {
-            'content_type': 'Treasure',
-            'id': self.id,
-            'book_path': self.book_path,
-            'treasure': self.treasure,
-        }
-
-    def __process_html(self):
+    def __process_html__(self):
         TEXT_TO_NUMBER = {
             'one': 1,
             'two': 2,
@@ -91,7 +102,21 @@ class Treasure(Content):
                     pass
 
         self.treasure = treasure
-        
+    
+    def __repr__(self):
+        return f'{self.to_dict()}'
+
+    def to_dict(self):
+        """
+        Returns a ``dict`` of this object.
+        """
+        return {
+            'content_type': 'Treasure',
+            'id': self.id,
+            'book_path': self.book_path,
+            'treasure': self.treasure,
+        }
+    
     def contents(self):
         """
         Returns a list of all items and gold in the treasure.

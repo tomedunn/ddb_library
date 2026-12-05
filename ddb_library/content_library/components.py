@@ -130,7 +130,21 @@ def __process_content__(content):
 
 
 class Blockquote:
+    """A blockquote"""
+
     def __init__(self, **kwargs):
+        """
+        Constructor
+
+        Parameters
+        ----------
+        description : list
+            The blockquote's description.
+        
+        html : str
+            HTML containing the blockquote. If provided it will be parsed to determine 
+            the blockquote's description.
+        """
         self.description = kwargs.get('description', [])
 
         self.__process_description__()
@@ -186,7 +200,24 @@ class Blockquote:
 
 
 class Feature:
+    """A named feature"""
+
     def __init__(self, **kwargs):
+        """
+        Constructor
+
+        Parameters
+        ----------
+        name : str
+            The feature's name including punctuation.
+        
+        description : list
+            The feature's description.
+        
+        html : str
+            HTML containing a description of the feature. If provided it will be parsed to determine 
+            the feature's properties.
+        """
         self.name = kwargs.get('name', None)
 
         self.description = kwargs.get('description', [])
@@ -212,7 +243,33 @@ class Feature:
 
 
 class Figure(Content):
+    """A figure"""
+
     def __init__(self, **kwargs):
+        """
+        Constructor
+
+        Parameters
+        ----------
+        book_path : str
+            A string constructed from header names that indicate the figure's location in its book.
+        
+        url : str
+            The URL for a webpage containing the figure.
+        
+        artist : str
+            The name of the artist who created the figure's image.
+        
+        src : str
+            The URL for the figure's image.
+        
+        caption : str
+            The caption text that accompanies the figure's image.
+        
+        html : str
+            HTML containing a description of the figure. If provided it will be parsed to determine 
+            the figure's properties.
+        """
         self.book_path = kwargs.get('book_path', None)
         self.url = kwargs.get('url', None)
 
@@ -275,7 +332,36 @@ class Figure(Content):
 
 
 class Item(Content):
+    """An D&D item"""
+
     def __init__(self, **kwargs):
+        """
+        Constructor
+
+        Parameters
+        ----------
+        id : str
+            A unique identifier.
+        
+        name : str
+            The item's name.
+        
+        book_path : str
+            A string constructed from header names that indicate the item's location in its book.
+        
+        url : str
+            The URL for a webpage containing the item.
+        
+        description : list
+            The item's description.
+
+        figure : Figure
+            A figure containing an image of the item.
+        
+        html : str
+            HTML containing a description of the item. If provided it will be parsed to determine 
+            the item's properties.
+        """
         self.id = kwargs.get('id', None)
         self.name = kwargs.get('name', None)
         self.book_path = kwargs.get('book_path', None)
@@ -454,7 +540,29 @@ class Item(Content):
 
 
 class List(Content):
+    """A list of one or more content types"""
     def __init__(self, **kwargs):
+        """
+        Constructor
+
+        Parameters
+        ----------
+        
+        book_path : str
+            A string constructed from header names that indicate the lists's location in its book.
+        
+        url : str
+            The URL for a webpage containing the list.
+        
+        list_type : str
+            Either ``'ordered'`` or ``'unordered'``.
+        
+        list_items : list
+            The content type the comprise the list.
+        
+        html : str
+            HTML containing the list. If provided it will be parsed to determine the list's properties.
+        """
         self.book_path = kwargs.get('book_path', None)
         self.url = kwargs.get('url', None)
 
@@ -539,7 +647,48 @@ class List(Content):
 
 
 class MagicItem(Content):
+    """A D&D magic item"""
+
     def __init__(self, **kwargs):
+        """
+        Constructor
+
+        Parameters
+        ----------
+        id : str
+            A unique identifier.
+        
+        name : str
+            The magic item's name.
+        
+        book_path : str
+            A string constructed from header names that indicate the magic item's location in its book.
+        
+        url : str
+            The URL for a webpage containing the magic item.
+        
+        type : str
+            The magic item's type.
+        
+        subtype : str
+            The magic item's subtype or ``None`` if the magic item has no subtype.
+        
+        rarity : str
+            The magic item's rarity.
+        
+        attunement : str
+            The magic item's attunement requirements or ``None`` if the magic item has none.
+        
+        description : list
+            The magic item's description.
+        
+        figure : Figure
+            A figure containing an image of the magic item.
+        
+        html : str
+            HTML containing a description of the magic item. If provided it will be parsed to determine 
+            the magic item's properties.
+        """
         self.id = kwargs.get('id', None)
         self.name = kwargs.get('name', None)
         self.book_path = kwargs.get('book_path', None)
@@ -786,7 +935,118 @@ class MagicItem(Content):
 
 
 class Monster(Content):
+    """A D&D Monster"""
+
     def __init__(self, **kwargs):
+        """
+        Constructor
+
+        Parameters
+        ----------
+        id : str
+            A unique identifier.
+        
+        name : str
+            The monster's name.
+        
+        book_path : str
+            A string constructed from header names that indicate the monster's location in its book.
+        
+        url : str
+            The URL for a webpage containing the monster.
+        
+        size : str
+            The monster's size.
+        
+        type : str
+            The monster's type.
+
+        subtype : str
+            The monster's subtype.
+        
+        alignment : str
+            The monster's alignment.
+
+        armor_class : str
+            The monster's armor class.
+        
+        initiative : str
+            The monster's initiative bonus. 
+            If not present then an initiative bonus is generated from the monster's Dexterity ability score.
+        
+        hit_points : str
+            The monster's hit points.
+        
+        speed : str
+            The monster's speed.
+        
+        ability_scores : dict
+            The monster's ability scores.
+        
+        saving_throws : dict
+            The monster's saving throws.
+        
+        skills : str
+            The monster's skills.
+        
+        damage_vulnerabilities : str
+            The monster's damage vulnerabilities.
+        
+        damage_resistances : str
+            The monster's damage resistances.
+
+        damage_immunities : str
+            The monster's damage immunities.
+        
+        condition_immunities : str
+            The monster's condition immunities.
+        
+        gear : str
+            The monster's gear.
+        
+        senses : str
+            The monster's senses.
+
+        languages : str
+            The monster's languages.
+
+        challenge : str
+            The monster's challenge rating.
+
+        xp : str
+            The monster's combat XP value.
+        
+        proficiency_bonus : str
+            The monster's proficiency bonus.
+        
+        traits : list
+            The monster's traits.
+        
+        actions : list
+            The monster's actions.
+        
+        bonus_actions : list
+            The monster's bonus actions.
+
+        reactions : list
+            The monster's reactions.
+
+        legendary_actions : list
+            The monster's legendary actions.
+
+        mythic_actions : list
+            The monster's mythic actions.
+        
+        roleplaying_information : list
+            The monster's roleplaying information.
+        
+        figure : Figure
+            A figure containing an image of the magic item.
+        
+        html : str
+            HTML containing a description of the monster. If provided it will be parsed to determine 
+            the monster's properties.
+        """
         self.id = kwargs.get('id', None)
         self.name = kwargs.get('name', None)
         self.url = kwargs.get('url', None)
@@ -1330,7 +1590,24 @@ class Monster(Content):
 
 
 class Option:
+    """A named option"""
+
     def __init__(self, **kwargs):
+        """
+        Constructor
+
+        Parameters
+        ----------
+        name : str
+            The option's name including punctuation.
+        
+        description : list
+            The option's description.
+        
+        html : str
+            HTML containing a description of the option. If provided it will be parsed to determine 
+            the option's properties.
+        """
         self.name = kwargs.get('name', None)
 
         self.description = kwargs.get('description', [])
@@ -1356,8 +1633,31 @@ class Option:
 
 
 class Paragraph:
+    """A paragraph"""
+
     def __init__(self, text='', **kwargs):
+        """
+        Constructor
+
+        Parameters
+        ----------
+        text : str
+            The plain text of the paragraph.
+        
+        html : str
+            HTML containing the paragraph. If present it will be used to extract the paragraph's text.
+        """
         self.text = text
+        self.html = kwargs.get('html', None)
+
+        if self.html: self.__process_html__()
+
+    def __process_html__(self):
+        """Converts HTML into plain text.
+        """
+        soup = BeautifulSoup(self.html, 'html.parser')
+
+        self.text = soup.get_text().strip()
 
     def to_dict(self):
         return self.text
@@ -1370,7 +1670,51 @@ class Paragraph:
 
 
 class Spell(Content):
+    """A D&D Spell"""
+
     def __init__(self, **kwargs):
+        """
+        Constructor
+
+        Parameters
+        ----------
+        id : str
+            A unique identifier.
+        
+        name : str
+            The spell's name.
+        
+        book_path : str
+            A string constructed from header names that indicate the spell's location in its book.
+        
+        url : str
+            The URL for a webpage containing the spell.
+        
+        level : str
+            The spell's level.
+        
+        school : str
+            The spell's school of magic.
+        
+        casting_time : str
+            The spell's casting time.
+        
+        range : str
+            The spell's range.
+        
+        components : str
+            The spell's components.
+        
+        description : list
+            The spell's description.
+        
+        figure : Figure
+            A figure containing an image of the spell.
+        
+        html : str
+            HTML containing a description of the spell. If provided it will be parsed to determine 
+            the spell's properties.
+        """
         self.id = kwargs.get('id', None)
         self.name = kwargs.get('name', None)
         self.book_path = kwargs.get('book_path', None)
@@ -1639,7 +1983,39 @@ class Spell(Content):
 
 
 class Table(Content):
+    """A table"""
+
     def __init__(self, **kwargs):
+        """
+        Constructor
+
+        Parameters
+        ----------
+        id : str
+            A unique identifier.
+        
+        name : str
+            The table's name. If not present then ``None``.
+        
+        book_path : str
+            A string constructed from header names that indicate the table's location in its book.
+        
+        url : str
+            The URL for a webpage containing the table.
+        
+        head : str
+            The table's header section.
+        
+        body : str
+            The table's body section.
+        
+        body_tags : str
+            The table's body tags.
+        
+        html : str
+            HTML containing a description of the table. If provided it will be parsed to determine 
+            the table's properties.
+        """
         self.id = kwargs.get('id', None)
         self.name = kwargs.get('name', None)
         self.book_path = kwargs.get('book_path', None)
