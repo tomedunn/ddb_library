@@ -14,7 +14,33 @@ def create_book_acronym(name):
     return acronym + year
 
 class Sources:
+    """A D&D Beyond library source page"""
+
     def __init__(self, *args, **kwargs):
+        """
+        Constructor
+
+        Parameters
+        ----------
+        name : str
+            The page's name.
+        
+        file : str
+            The name of the file containing the page's HTML source.
+        
+        path : str
+            A file path to the directory containing the page's ``file``.
+        
+        url : str
+            The URL of the page on D&D Beyond.
+        
+        modified : float
+            The time the page's file was last modified.
+
+        html : str
+            HTML containing a description of the feature. If provided it will be parsed to determine 
+            the feature's properties.
+        """
         d = args[0] if args else kwargs
         self.name = d.get('name', 'sources')
         self.file = d.get('file', 'sources.html')

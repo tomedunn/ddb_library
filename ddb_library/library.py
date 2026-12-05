@@ -6,7 +6,20 @@ import json
 import os
 
 class Library:
+    """A collection of offline digital books from D&D Beyond"""
+
     def __init__(self, *args, **kwargs):
+        """
+        Constructor
+
+        Parameters
+        ----------
+        name : str
+            Library name.
+        
+        path : str
+            A file path to the directory containing the library's source file and sources directory.
+        """
         d = args[0] if args else kwargs
         if not d: return
 

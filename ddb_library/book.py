@@ -5,7 +5,36 @@ import os
 import re
 
 class Book:
+    """A D&D Beyond book"""
+
     def __init__(self, *args, **kwargs):
+        """
+        Constructor
+
+        Parameters
+        ----------
+        name : str
+            The book's name.
+        
+        acronym : str
+            An acronym of the book's name.
+        
+        path : str
+            A file path to the directory containing the book's pages.
+        
+        url : str
+            The URL of the book on D&D Beyond. For most books this is the same as the URL for the 
+            book's table of contents.
+
+        owned_content : bool
+            Indicates if the book has been purchased, ``True``, or not, ``False``.
+        
+        table_of_contents : Page
+            The book's table of contents, if it has one.
+        
+        pages : list
+            The book's pages.
+        """
         d = args[0] if args else kwargs
         self.name = d.get('name', None)
         self.acronym = d.get('acronym', None)

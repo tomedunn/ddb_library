@@ -5,7 +5,42 @@ import os
 import re
 
 class Page:
+    """A page for a book from D&D Beyond"""
+
     def __init__(self, *args, **kwargs):
+        """
+        Constructor
+
+        Parameters
+        ----------
+        name : str
+            The page's name.
+        
+        file : str
+            The name of the file containing the page's HTML source.
+        
+        path : str
+            A file path to the directory containing the page's ``file``.
+        
+        type : str
+            The page's type, either ``'article'`` or ``'webpage'``.
+        
+        url : str
+            The URL of the page on D&D Beyond.
+
+        previous_page : str
+            Name of the page that comes before this page. If no page is before it ``''``.
+        
+        next_page : str
+            Name of the page that comes after this page. If no page is after it ``''``.
+        
+        modified : float
+            The time the page's file was last modified.
+
+        html : str
+            HTML containing a description of the feature. If provided it will be parsed to determine 
+            the feature's properties.
+        """
         d = args[0] if args else kwargs
         self.name = d.get('name', None)
         self.file = d.get('file', None)
