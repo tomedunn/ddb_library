@@ -32,7 +32,7 @@ class Treasure(Content):
         self.book_path = kwargs.get('book_path', None)
         self.treasure = kwargs.get('treasure', [])
         self.html = kwargs.get('html', None)
-        if self.html: self.__process_html()
+        if self.html: self.__process_html__()
 
     def __process_html__(self):
         TEXT_TO_NUMBER = {
