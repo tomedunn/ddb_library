@@ -18,24 +18,28 @@ This Python module provides tools for managing and parsing books from D&D Beyond
 - [Extracting Book Contents](#extracting-book-contents)
 
 ## Installation
-To use this module, download the `ddb_library` folder from this repository to your local machine.
+This library can be installed directly from GitHub via [pip](https://pip.pypa.io/en/stable/):
 
-If you are working in the same directory that folder is saved in then you should be able to load it directly. 
-```python
-import ddb_library
+```bash
+pip install git+https://github.com/tomedunn/ddb_library.git
 ```
-Otherwise, if the folder is save in a different location, you'll need to add the path to its location to Python.
-```python
-import sys
-sys.path.append('path to directory containing ddb_library')
 
+Alternatively, the repository can be clone to a local machine and installed via pip from its root directory:
+
+```bash
+pip install .
+```
+
+In either case, the package's dependencies will be installed automatically. 
+
+Once installed, import it as usual:
+
+```python
 import ddb_library
 ```
 
 ### Dependencies
-This module uses the following external Python libraries, which will need to be installed locally in order to work.
-
- * [BeautifulSoup](https://www.crummy.com/software/BeautifulSoup/)
+This module uses [BeautifulSoup](https://www.crummy.com/software/BeautifulSoup/), which pip installs automatically.
 
 ## API Documentation
 
